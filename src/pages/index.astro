@@ -9,7 +9,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div
       class="mx-auto grid items-center justify-items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
       <figure
-        class="photo-card w-full max-w-64 rotate-1 bg-[#fdfdfc] p-3 pb-6 shadow-[0_2px_3px_rgb(0_0_0/0.12),0_5px_8px_-3px_rgb(0_0_0/0.18)] rounded-xs sm:max-w-80 md:order-2">
+        class="photo-card is-loading w-full max-w-64 rotate-1 bg-[#fdfdfc] p-3 pb-6 shadow-[0_2px_3px_rgb(0_0_0/0.12),0_5px_8px_-3px_rgb(0_0_0/0.18)] rounded-xs sm:max-w-80 md:order-2">
         <picture>
           <source srcset="/tree.avif" type="image/avif" />
           <img src="/tree.webp"
@@ -22,14 +22,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </figure>
       <div class="intro-text w-full text-left text-lg font-normal md:order-1">
         <p
-          class="text-ink-dim">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
+          class="intro-copy text-ink-dim">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
 
         <br />
-        <p class="text-ink-dim">
-            Currently working at <Link variant="underline" href={"https://bricks.sh/next-gen"}> bricks.sh</Link>
-          </p>
+        <p class="intro-copy text-ink-dim">
+          Currently working at <Link variant="underline" href={"https://bricks.sh/next-gen"}>bricks.sh</Link>
+        </p>
         <br />
-        <p class="mt-8">
+        <p class="intro-copy mt-8">
           <span class="text-ink-dim">/</span><Link
             variant="underline"
             href="/writings/">writings</Link
@@ -42,52 +42,122 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <style>
 .photo-card {
-  animation: reveal-photo 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, filter, transform;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .24'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.55'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
 }
 
-.intro-text {
-  animation: reveal-text 800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
-  will-change: opacity, filter, transform;
+.photo-card.is-loading {
+  opacity: 0;
+}
+
+.photo-card.is-ready {
+  animation: reveal-photo 700ms cubic-bezier(0.25, 0.1, 0.25, 1) 500ms both;
+  will-change: opacity, transform;
+}
+
+.intro-text.is-split :global(.intro-line) {
+  animation: reveal-text 500ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  will-change: opacity, transform;
 }
 
 @keyframes reveal-photo {
   from {
     opacity: 0;
-    filter: blur(8px) saturate(0.6);
-    transform: translateY(-12px) rotate(4deg) scale(1.03);
+    transform: translateX(-24px);
   }
 
   to {
     opacity: 1;
-    filter: blur(0) saturate(1);
-    transform: translateY(0) rotate(1deg) scale(1);
+    transform: translateX(0);
   }
 }
 
 @keyframes reveal-text {
   from {
     opacity: 0;
-    filter: blur(10px);
-    transform: translateY(8px);
+    transform: translateY(20px);
   }
 
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-card,
-  .intro-text {
+  .photo-card.is-ready,
+  .intro-text.is-split :global(.intro-line) {
     animation: none;
     will-change: auto;
   }
-
-  .photo-card {
-    opacity: 1;
-  }
 }
 </style>
+
+<noscript>
+  <style>
+  .photo-card.is-loading {
+    opacity: 1;
+  }
+  </style>
+</noscript>
+
+<script>
+import SplitType from "split-type";
+
+const photo = document.querySelector<HTMLElement>(".photo-card");
+const image = photo?.querySelector<HTMLImageElement>("img");
+
+const revealPhoto = async () => {
+  try {
+    await image?.decode();
+  } catch {
+    // A failed decode should not leave the photo hidden.
+  }
+
+  photo?.classList.remove("is-loading");
+  photo?.classList.add("is-ready");
+};
+
+if (image?.complete) {
+  void revealPhoto();
+} else {
+  photo?.classList.add("is-loading");
+  image?.addEventListener("load", () => void revealPhoto(), { once: true });
+  image?.addEventListener("error", () => void revealPhoto(), { once: true });
+}
+
+const container = document.querySelector<HTMLElement>(".intro-text");
+const targets = [...document.querySelectorAll<HTMLElement>(".intro-copy")];
+let splits: SplitType[] = [];
+let resizeTimer: number | undefined;
+
+const splitLines = (animate: boolean) => {
+  container?.classList.remove("is-split");
+  splits.forEach((split) => split.revert());
+  splits = targets.map((target) =>
+    new SplitType(target, {
+      types: "lines",
+      lineClass: "intro-line",
+    })
+  );
+
+  let lineIndex = 0;
+  splits.forEach((split) => {
+    split.lines?.forEach((line) => {
+      line.style.animationDelay = animate ? `${lineIndex * 100}ms` : "0ms";
+      lineIndex += 1;
+    });
+  });
+
+  if (animate) {
+    container?.classList.add("is-split");
+  }
+};
+
+void document.fonts.ready.then(() => splitLines(true));
+
+window.addEventListener("resize", () => {
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => splitLines(false), 150);
+});
+</script>
