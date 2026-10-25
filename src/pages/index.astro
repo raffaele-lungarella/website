@@ -5,22 +5,9 @@ import { SITE_AUTHOR } from "../consts";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout metadata={{ title: SITE_AUTHOR }}>
-  <Container class="py-12 sm:py-20">
-    <div
-      class="mx-auto grid items-center justify-items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-      <figure
-        class="photo-card is-loading w-full max-w-64 rotate-1 bg-[#fdfdfc] p-3 pb-6 shadow-[0_2px_3px_rgb(0_0_0/0.12),0_5px_8px_-3px_rgb(0_0_0/0.18)] rounded-xs sm:max-w-80 md:order-2">
-        <picture>
-          <source srcset="/tree.avif" type="image/avif" />
-          <img src="/tree.webp"
-            alt="Umbrella pines and cypress trees overlooking the Tuscan countryside"
-            width="1428" height="1904" decoding="async"
-            class="aspect-4/5 w-full object-cover" />
-        </picture>
-        <figcaption
-          class="mt-4 px-1 text-center type-metadata text-neutral-600">A quiet corner of Tuscany, not far from home.</figcaption>
-      </figure>
-      <div class="intro-text w-full text-left text-lg font-normal md:order-1">
+  <Container class="flex flex-1 items-center">
+    <div class="mx-auto grid w-full -translate-y-8 gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+      <div class="intro-text w-full max-w-[480px] text-left text-lg font-normal">
         <p
           class="intro-copy text-ink-dim">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
 
@@ -41,36 +28,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <style>
-.photo-card {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .24'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.55'/%3E%3C/svg%3E");
-  background-blend-mode: multiply;
-}
-
-.photo-card.is-loading {
-  opacity: 0;
-}
-
-.photo-card.is-ready {
-  animation: reveal-photo 700ms cubic-bezier(0.25, 0.1, 0.25, 1) 500ms both;
-  will-change: opacity, transform;
-}
 
 .intro-text.is-split :global(.intro-line) {
   animation: reveal-text 500ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
   will-change: opacity, transform;
 }
 
-@keyframes reveal-photo {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
 
 @keyframes reveal-text {
   from {
@@ -85,7 +48,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .photo-card.is-ready,
   .intro-text.is-split :global(.intro-line) {
     animation: none;
     will-change: auto;
@@ -93,38 +55,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 }
 </style>
 
-<noscript>
-  <style>
-  .photo-card.is-loading {
-    opacity: 1;
-  }
-  </style>
-</noscript>
 
 <script>
 import SplitType from "split-type";
 
-const photo = document.querySelector<HTMLElement>(".photo-card");
-const image = photo?.querySelector<HTMLImageElement>("img");
-
-const revealPhoto = async () => {
-  try {
-    await image?.decode();
-  } catch {
-    // A failed decode should not leave the photo hidden.
-  }
-
-  photo?.classList.remove("is-loading");
-  photo?.classList.add("is-ready");
-};
-
-if (image?.complete) {
-  void revealPhoto();
-} else {
-  photo?.classList.add("is-loading");
-  image?.addEventListener("load", () => void revealPhoto(), { once: true });
-  image?.addEventListener("error", () => void revealPhoto(), { once: true });
-}
 
 const container = document.querySelector<HTMLElement>(".intro-text");
 const targets = [...document.querySelectorAll<HTMLElement>(".intro-copy")];
