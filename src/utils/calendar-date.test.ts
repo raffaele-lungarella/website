@@ -49,13 +49,10 @@ test("calendarDateToDate creates midnight UTC", () => {
   assert.equal(date.toISOString(), "2025-07-14T00:00:00.000Z");
 });
 
-test("formatCalendarDate formats a date in en-US using UTC", () => {
-  assert.equal(formatCalendarDate("2025-07-14"), "Jul 14, 2025");
-});
-
-test("formatCalendarDate can show only month and year", () => {
-  assert.equal(formatCalendarDate("2025-07-14"), "Jul 2025");
-  assert.equal(formatCalendarDate("2025-01-01"), "Jan 2025");
+test("formatCalendarDate formats month and day in en-US using UTC", () => {
+  assert.equal(formatCalendarDate("2026-05-16"), "May 16");
+  assert.equal(formatCalendarDate("2025-07-14"), "Jul 14");
+  assert.equal(formatCalendarDate("2025-01-01"), "Jan 1");
 });
 
 test("getCalendarYear extracts the numeric year", () => {

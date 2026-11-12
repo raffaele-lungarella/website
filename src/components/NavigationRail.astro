@@ -1,0 +1,122 @@
+---
+
+const destinations = [
+  { href: "/", label: "Home" },
+  { href: "/writings/", label: "Writings" },
+
+];
+
+const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
+const pathname = normalizePath(Astro.url.pathname);
+const links = destinations.map((destination) => ({
+  ...destination,
+  active: normalizePath(destination.href) === pathname,
+}));
+---
+
+<nav aria-label="Site navigation" class="navigation-rail">
+  <ul class="rail-ticks">
+    {links.map(({ href, label, active }) => (
+      <li class:list={["rail-position", { "is-current": active }]}>
+        <a class="rail-link" href={href} aria-current={active ? "page" : undefined}>
+          <span class="rail-tick" aria-hidden="true" />
+          <span class="rail-label">{label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .navigation-rail {
+    position: fixed;
+    z-index: 40;
+    top: 50%;
+    left: 12px;
+    width: 40px;
+    transform: translateY(-50%);
+  }
+
+  .rail-ticks {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-position {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+  }
+
+  .rail-tick {
+    display: block;
+    width: 18px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--ink-muted);
+    opacity: 0.6;
+
+  }
+
+
+  .rail-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 40px;
+    height: 24px;
+  }
+
+  .is-current .rail-tick,
+  .rail-link:is(:hover, :focus-visible) .rail-tick {
+    width: 28px;
+    background: var(--ink);
+    opacity: 1;
+  }
+
+  .rail-label {
+    position: absolute;
+    left: calc(100% + 12px);
+    padding: 5px 9px;
+    border: 1px solid var(--ui);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-metadata);
+    font-weight: var(--text-metadata--font-weight);
+    line-height: var(--text-metadata--line-height);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+
+  }
+
+  .rail-link:is(:hover, :focus-visible) .rail-label {
+    opacity: 1;
+
+  }
+
+  @media (max-width: 640px) {
+    .navigation-rail {
+      left: 0;
+      width: 28px;
+    }
+
+    .rail-link {
+      width: 28px;
+    }
+
+    .is-current .rail-tick,
+    .rail-link:is(:hover, :focus-visible) .rail-tick {
+      width: 22px;
+    }
+  }
+
+</style>

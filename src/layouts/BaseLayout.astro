@@ -1,6 +1,6 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
-import Header from "../components/Header.astro";
+import NavigationRail from "../components/NavigationRail.astro";
 
 import "../styles/global.css";
 import type { PageMetadata } from "../types";
@@ -13,11 +13,13 @@ const { metadata } = Astro.props;
 <html lang="en">
   <head>
     <BaseHead metadata={metadata} />
+    <slot name="head" />
   </head>
   <body>
     <a href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-surface focus:border focus:border-edge focus:text-ink">Skip to content</a>
-    <Header />
+
+    <NavigationRail />
     <main id="main-content" tabindex="-1" class="flex flex-1 flex-col"><slot /></main>
   </body>
 </html>

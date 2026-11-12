@@ -20,6 +20,17 @@ export default defineConfig({
 
     {
       provider: fontProviders.fontsource(),
+      name: "Newsreader",
+      cssVariable: "--font-headline",
+      weights: [400],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["Georgia", "Times New Roman", "serif"],
+      display: "swap",
+    },
+
+    {
+      provider: fontProviders.fontsource(),
       name: "Fira Code",
       cssVariable: "--font-mono",
       weights: ["300 700"],

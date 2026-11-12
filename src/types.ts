@@ -10,10 +10,3 @@ export type PageMetadata = {
   publicationDate?: CalendarDate;
   modificationDate?: CalendarDate;
 };
-
-export type Job = {
-  year: { start: string | number; end: string | number };
-  at: { name: string; link?: string };
-  logo: string;
-  role: string;
-};

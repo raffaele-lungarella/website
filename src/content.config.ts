@@ -1,4 +1,4 @@
-import { type CollectionEntry, defineCollection } from "astro:content";
+import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { isCalendarDate } from "./utils/calendar-date.ts";
@@ -16,6 +16,7 @@ const writings = defineCollection({
     z
       .object({
         title: z.string(),
+        breadcrumbLabel: z.string().trim().min(1),
         description: z.string().min(1),
         pubDate: calendarDate,
         updatedDate: calendarDate.optional(),
@@ -33,5 +34,3 @@ const writings = defineCollection({
 });
 
 export const collections = { writings };
-
-export type WritingPost = CollectionEntry<"writings">["data"];

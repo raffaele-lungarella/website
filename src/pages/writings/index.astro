@@ -3,9 +3,8 @@ import { getCollection } from "astro:content";
 import Container from "../../components/Container.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { SITE_AUTHOR } from "../../consts.ts";
-import { getCalendarYear } from "../../utils/calendar-date.ts";
+import { formatCalendarDate, getCalendarYear } from "../../utils/calendar-date.ts";
 import { isWritingVisible } from "../../utils/writings.ts";
-import { formatCalendarDate } from "../../utils/calendar-date.ts";
 
 const writings = (await getCollection("writings"))
   .filter(isWritingVisible)
@@ -23,51 +22,99 @@ const writingsByYear = writings.reduce((groups, post) => {
 ---
 <BaseLayout
   metadata={{
-        title: `Writings - ${SITE_AUTHOR}`,
-        description: `Writing about software and design by ${SITE_AUTHOR}.`,
-    }}
+    title: `Writings - ${SITE_AUTHOR}`,
+    description: `Writing about software and design by ${SITE_AUTHOR}.`,
+  }}
 >
-  <Container class="mb-8 pt-32">
-    <div class="mx-auto flex w-full max-w-[640px] flex-col">
-      <h1
-        class="type-section-title font-light py-1">Writings</h1>
-      <section>
-        {
-            writings.length === 0 ? (
-                <div class="flex flex-col items-center justify-center text-center font-serif">
-                    <p class="text-ink-dim text-lg font-sans">Nothing here yet.</p>
-                </div>
-            ) : (
-                <div class="mt-8 flex flex-col gap-10">
-                    {[...writingsByYear.entries()].map(([year, posts]) => (
-                        <section>
-                            <h2 class="type-section-title font-light text-ink-dim pb-2">
-                                {year}
-                            </h2>
-                            <ul class="m-0 flex flex-col p-0">
-                                {posts.map((post) => (
-                                <li class="group list-none">
-                                    <a
-                                        href={`/writings/${post.id}/`}
-                                        class="flex items-baseline gap-3 py-2 text-ink no-underline focus-visible:bg-ui-hover"
-                                    >
-                                        <h3 class="m-0 min-w-0 flex-1 font-normal transition-transform duration-200 ease-out group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
-                                            {post.data.title}
-                                        </h3>
-
-                                        <span class="shrink-0 whitespace-nowrap text-ink-dim">
-                                            {formatCalendarDate(post.data.pubDate)}
-                                        </span>
-                                    </a>
-                                </li>
-                                ))}
-                            </ul>
-                        </section>
+  <Container class="pb-24 pt-24 sm:pt-32">
+    <div class="mx-auto w-full max-w-160">
+      <h1 class="type-section-title mb-12">Writings</h1>
+      {
+        writings.length === 0 ? (
+          <p class="text-ink-muted">Nothing here yet.</p>
+        ) : (
+          <div>
+            {[...writingsByYear.entries()].map(([year, posts], index) => (
+              <>
+                {index > 0 && <hr class="group-divider" />}
+                <section aria-labelledby={`year-${year}`}>
+                  <h2 id={`year-${year}`} class="year-label">
+                    {year}
+                  </h2>
+                  <ul class="writing-list">
+                    {posts.map((post) => (
+                      <li>
+                        <a href={`/writings/${post.id}/`} class="writing-row">
+                          <h3 class="m-0 min-w-0">{post.data.title}</h3>
+                          <time datetime={post.data.pubDate} class="writing-date">
+                            {formatCalendarDate(post.data.pubDate)}
+                          </time>
+                        </a>
+                      </li>
                     ))}
-                </div>
-            )
-        }
-    </section>
+                  </ul>
+                </section>
+              </>
+            ))}
+          </div>
+        )
+      }
     </div>
   </Container>
 </BaseLayout>
+
+<style>
+  .year-label {
+    margin-bottom: 12px;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .writing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .writing-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 24px;
+    font-size: var(--text-base);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+
+  }
+
+
+  .writing-date {
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  .group-divider {
+    width: calc(100% + 4px);
+    height: 1px;
+    margin-block: 28px;
+    margin-inline: -2px;
+    border: 0;
+    opacity: 0.4;
+    background-image: linear-gradient(to right, var(--edge) 50%, transparent 0%);
+    background-position: bottom;
+    background-repeat: repeat-x;
+    background-size: 8px 1px;
+  }
+
+</style>

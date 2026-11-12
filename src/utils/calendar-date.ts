@@ -19,7 +19,7 @@ export function isCalendarDate(value: string): value is CalendarDate {
 export function formatCalendarDate(date: CalendarDate): string {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
-    day: undefined,
+    day: "numeric",
     timeZone: "UTC",
   }).format(calendarDateToDate(date));
 }

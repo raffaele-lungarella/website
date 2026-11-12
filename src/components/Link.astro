@@ -1,26 +1,12 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Variant = "brand" | "header" | "underline" | "muted";
-
 interface Props extends HTMLAttributes<"a"> {
-  variant?: Variant;
-  active?: boolean;
+  variant?: "default" | "inline";
 }
 
-const { variant = "header", active, class: className, ...attrs } = Astro.props;
-
-const variants: Record<Variant, string> = {
-  brand: "text-ink",
-  header:
-    "border-transparent px-2 py-1.5 hover:border-edge-strong hover:text-gray-11 data-active:border-accent data-active:no-underline text-gray-9 data-active:text-ink",
-  underline:
-    "text-ink underline decoration-ink-dimmer decoration-2 hover:decoration-ink",
-  muted: "text-ink-dim hover:text-ink hover:underline",
-};
+const { variant = "default", class: className, ...attrs } = Astro.props;
 ---
 <a
-  class:list={[variants[variant], className, "font-sans"]}
-  data-active={active || undefined}
-  aria-current={variant === "header" && active ? "page" : undefined}
+  class:list={["font-sans", { "inline-link": variant === "inline" }, className]}
   {...attrs}><slot /></a>

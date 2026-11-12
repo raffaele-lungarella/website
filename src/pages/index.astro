@@ -7,91 +7,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 <BaseLayout metadata={{ title: SITE_AUTHOR }}>
   <Container class="flex flex-1 items-center">
     <div class="mx-auto grid w-full -translate-y-8 gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-      <div class="intro-text w-full max-w-[480px] text-left text-lg font-normal">
-        <p
-          class="intro-copy text-ink-dim">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
+      <div class="w-full max-w-[480px] text-left text-lg leading-relaxed font-normal sm:text-xl">
+        <p class="text-ink-muted">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
 
         <br />
-        <p class="intro-copy text-ink-dim">
-          Currently working at <Link variant="underline" href={"https://bricks.sh/next-gen"}>bricks.sh</Link>
+        <p class="text-ink-muted">
+          Currently working at <Link variant="inline" href="https://bricks.sh/next-gen">bricks.sh</Link>
         </p>
         <br />
-        <p class="intro-copy mt-8">
-          <span class="text-ink-dim">/</span><Link
-            variant="underline"
-            href="/writings/">writings</Link
-          >
+        <p class="mt-8">
+          <span class="text-ink-muted">/</span><Link href="/writings/">writings</Link>
         </p>
       </div>
     </div>
   </Container>
 </BaseLayout>
-
-<style>
-
-.intro-text.is-split :global(.intro-line) {
-  animation: reveal-text 500ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
-  will-change: opacity, transform;
-}
-
-
-@keyframes reveal-text {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .intro-text.is-split :global(.intro-line) {
-    animation: none;
-    will-change: auto;
-  }
-}
-</style>
-
-
-<script>
-import SplitType from "split-type";
-
-
-const container = document.querySelector<HTMLElement>(".intro-text");
-const targets = [...document.querySelectorAll<HTMLElement>(".intro-copy")];
-let splits: SplitType[] = [];
-let resizeTimer: number | undefined;
-
-const splitLines = (animate: boolean) => {
-  container?.classList.remove("is-split");
-  splits.forEach((split) => split.revert());
-  splits = targets.map((target) =>
-    new SplitType(target, {
-      types: "lines",
-      lineClass: "intro-line",
-    })
-  );
-
-  let lineIndex = 0;
-  splits.forEach((split) => {
-    split.lines?.forEach((line) => {
-      line.style.animationDelay = animate ? `${lineIndex * 100}ms` : "0ms";
-      lineIndex += 1;
-    });
-  });
-
-  if (animate) {
-    container?.classList.add("is-split");
-  }
-};
-
-void document.fonts.ready.then(() => splitLines(true));
-
-window.addEventListener("resize", () => {
-  window.clearTimeout(resizeTimer);
-  resizeTimer = window.setTimeout(() => splitLines(false), 150);
-});
-</script>
