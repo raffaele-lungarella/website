@@ -1,24 +1,22 @@
 ---
 
+const isHome = Astro.url.pathname === "/";
 const destinations = [
-  { href: "/", label: "Home" },
-  { href: "/writings/", label: "Writings" },
-
+  { id: "home", label: "Home" },
+  { id: "writings", label: "Writings" },
 ];
-
-const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
-const pathname = normalizePath(Astro.url.pathname);
 const links = destinations.map((destination) => ({
   ...destination,
-  active: normalizePath(destination.href) === pathname,
+  href: `${isHome ? "" : "/"}#${destination.id}`,
+  active: isHome ? destination.id === "home" : destination.id === "writings" && Astro.url.pathname.startsWith("/writings/"),
 }));
 ---
 
 <nav aria-label="Site navigation" class="navigation-rail">
   <ul class="rail-ticks">
-    {links.map(({ href, label, active }) => (
+    {links.map(({ id, href, label, active }) => (
       <li class:list={["rail-position", { "is-current": active }]}>
-        <a class="rail-link" href={href} aria-current={active ? "page" : undefined}>
+        <a class="rail-link" href={href} data-section-link={id} aria-current={active ? "location" : undefined}>
           <span class="rail-tick" aria-hidden="true" />
           <span class="rail-label">{label}</span>
         </a>
@@ -27,12 +25,58 @@ const links = destinations.map((destination) => ({
   </ul>
 </nav>
 
+<script>
+  const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-page-section]"));
+  const sectionLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-section-link]"));
+
+  if (sections.length) {
+    let frame = 0;
+
+    function updateActiveSection() {
+      frame = 0;
+      let active = sections[0];
+      const readingLine = window.innerHeight * 0.45;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingLine) active = section;
+      }
+      // A short final section may never reach the reading line.
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        active = sections[sections.length - 1];
+      }
+      for (const link of sectionLinks) {
+        const current = link.dataset.sectionLink === active.id;
+        link.closest("li")?.classList.toggle("is-current", current);
+        if (current) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateActiveSection);
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("hashchange", scheduleUpdate);
+    window.addEventListener("pageshow", scheduleUpdate);
+    updateActiveSection();
+  }
+</script>
+
 <style>
+  @font-face {
+    font-family: "Reenie Beanie";
+    src: url("/fonts/reenie-beanie-latin-400-normal.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+
   .navigation-rail {
     position: fixed;
     z-index: 40;
     top: 50%;
-    left: 12px;
+    left: clamp(24px, 3vw, 40px);
     width: 40px;
     transform: translateY(-50%);
   }
@@ -40,7 +84,7 @@ const links = destinations.map((destination) => ({
   .rail-ticks {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -60,7 +104,9 @@ const links = destinations.map((destination) => ({
     height: 3px;
     border-radius: 999px;
     background: var(--ink-muted);
-    opacity: 0.6;
+    transition:
+      width 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 180ms ease;
 
   }
 
@@ -71,41 +117,71 @@ const links = destinations.map((destination) => ({
     align-items: center;
     justify-content: flex-start;
     width: 40px;
-    height: 24px;
+    height: 32px;
   }
 
   .is-current .rail-tick,
   .rail-link:is(:hover, :focus-visible) .rail-tick {
     width: 28px;
     background: var(--ink);
-    opacity: 1;
+  }
+
+  .rail-link:active .rail-tick {
+    width: 32px;
+    background: var(--sand-11);
+    transition-duration: 80ms;
   }
 
   .rail-label {
     position: absolute;
-    left: calc(100% + 12px);
-    padding: 5px 9px;
-    border: 1px solid var(--ui);
-    border-radius: 5px;
-    background: var(--surface);
-    color: var(--ink);
-    font-size: var(--text-metadata);
-    font-weight: var(--text-metadata--font-weight);
-    line-height: var(--text-metadata--line-height);
+    left: calc(100% + 4px);
+    padding: 2px 4px;
+    color: var(--ink-muted);
+    font-family: "Reenie Beanie", cursive;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
 
+
+  }
+
+
+  .is-current .rail-label,
+  .rail-link:is(:hover, :focus-visible) .rail-label {
+    color: var(--ink);
   }
 
   .rail-link:is(:hover, :focus-visible) .rail-label {
     opacity: 1;
-
   }
 
-  @media (max-width: 640px) {
+  @media (min-width: 1280px) {
+    .rail-label {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rail-link::after {
+      content: "";
+      position: absolute;
+      inset: 0 -12px 0 100%;
+    }
+  }
+
+  @media (max-width: 1279px) {
+    .rail-label {
+      background: var(--surface);
+      border-radius: 3px;
+    }
+  }
+
+  @media (max-width: 1023px) {
     .navigation-rail {
-      left: 0;
+      left: 8px;
       width: 28px;
     }
 
@@ -117,6 +193,15 @@ const links = destinations.map((destination) => ({
     .rail-link:is(:hover, :focus-visible) .rail-tick {
       width: 22px;
     }
+
+    .rail-link:active .rail-tick {
+      width: 24px;
+    }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .rail-tick {
+      transition: none;
+    }
+  }
 </style>

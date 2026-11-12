@@ -1,12 +1,15 @@
 ---
 import Container from "../components/Container.astro";
+import EntropyPlayground from "../components/EntropyPlayground.astro";
 import Link from "../components/Link.astro";
+import WritingsSection from "../components/WritingsSection.astro";
 import { SITE_AUTHOR } from "../consts";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout metadata={{ title: SITE_AUTHOR }}>
-  <Container class="flex flex-1 items-center">
-    <div class="mx-auto grid w-full -translate-y-8 gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+  <section id="home" aria-label="Introduction" tabindex="-1" data-page-section class="flex min-h-svh items-center">
+  <Container class="flex items-center">
+    <div class="mx-auto grid w-full items-center gap-12 py-12 md:-translate-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
       <div class="w-full max-w-[480px] text-left text-lg leading-relaxed font-normal sm:text-xl">
         <p class="text-ink-muted">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
 
@@ -14,11 +17,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <p class="text-ink-muted">
           Currently working at <Link variant="inline" href="https://bricks.sh/next-gen">bricks.sh</Link>
         </p>
-        <br />
-        <p class="mt-8">
-          <span class="text-ink-muted">/</span><Link href="/writings/">writings</Link>
-        </p>
       </div>
+      <EntropyPlayground />
     </div>
   </Container>
+  </section>
+  <WritingsSection />
 </BaseLayout>
+
+<style is:global>
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+</style>

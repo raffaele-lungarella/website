@@ -1,0 +1,113 @@
+---
+import { getCollection } from "astro:content";
+import Container from "./Container.astro";
+import { formatCalendarDate, getCalendarYear } from "../utils/calendar-date.ts";
+import { isWritingVisible } from "../utils/writings.ts";
+
+const writings = (await getCollection("writings"))
+  .filter(isWritingVisible)
+  .sort((a, b) => b.data.pubDate.localeCompare(a.data.pubDate));
+
+const writingsByYear = writings.reduce((groups, post) => {
+  const year = getCalendarYear(post.data.pubDate);
+  const posts = groups.get(year) ?? [];
+
+  posts.push(post);
+  groups.set(year, posts);
+
+  return groups;
+}, new Map<number, typeof writings>());
+---
+<section id="writings" aria-labelledby="writings-title" tabindex="-1" data-page-section class="min-h-svh">
+  <Container class="pb-24 pt-24 sm:pt-32">
+    <div class="mx-auto w-full max-w-160">
+      <h2 id="writings-title" class="type-section-title mb-12">Writings</h2>
+      {
+        writings.length === 0 ? (
+          <p class="text-ink-muted">Nothing here yet.</p>
+        ) : (
+          <div>
+            {[...writingsByYear.entries()].map(([year, posts], index) => (
+              <>
+                {index > 0 && <hr class="group-divider" />}
+                <section aria-labelledby={`year-${year}`}>
+                  <h3 id={`year-${year}`} class="year-label">
+                    {year}
+                  </h3>
+                  <ul class="writing-list">
+                    {posts.map((post) => (
+                      <li>
+                        <a href={`/writings/${post.id}/`} class="writing-row">
+                          <h4 class="m-0 min-w-0">{post.data.title}</h4>
+                          <time datetime={post.data.pubDate} class="writing-date">
+                            {formatCalendarDate(post.data.pubDate)}
+                          </time>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </Container>
+</section>
+
+<style>
+  .year-label {
+    margin-bottom: 12px;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .writing-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .writing-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 24px;
+    font-size: var(--text-base);
+    line-height: var(--text-body--line-height);
+    letter-spacing: var(--text-body--letter-spacing);
+
+  }
+
+
+  .writing-date {
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  .group-divider {
+    width: calc(100% + 4px);
+    height: 1px;
+    margin-block: 28px;
+    margin-inline: -2px;
+    border: 0;
+    opacity: 0.4;
+    background-image: linear-gradient(to right, var(--edge) 50%, transparent 0%);
+    background-position: bottom;
+    background-repeat: repeat-x;
+    background-size: 8px 1px;
+  }
+
+</style>
