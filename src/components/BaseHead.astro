@@ -11,19 +11,14 @@ const { metadata } = Astro.props;
 const {
   title,
   description = SITE_DESCRIPTION,
-  canonicalURL: canonicalOverride,
-  socialImage: socialImageOverride = "/og.png",
   type = "website",
   robots = "index, follow",
   publicationDate,
   modificationDate,
 } = metadata;
 const isIndexable = robots === "index, follow";
-const canonicalURL = new URL(
-  canonicalOverride ?? Astro.url.pathname,
-  Astro.site,
-);
-const socialImage = new URL(socialImageOverride, Astro.site);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL("/Watercolor%20Tree%20Against%20a%20Golden%20Sun.png", Astro.site);
 ---
 
 <!-- Security policies supported by static HTML. Response-only policies remain
@@ -35,13 +30,14 @@ const socialImage = new URL(socialImageOverride, Astro.site);
 <meta name="referrer" content="strict-origin-when-cross-origin" />
 
 <Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-serif" preload />
 
 <Font cssVariable="--font-mono" />
 
-<!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
   rel="alternate"
@@ -51,43 +47,32 @@ const socialImage = new URL(socialImageOverride, Astro.site);
 />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Canonical URL -->
 {isIndexable && <link rel="canonical" href={canonicalURL} />}
 
-<!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title} />
 <meta name="description" content={description} />
 <meta name="robots" content={robots} />
 
 {
-    isIndexable && (
-        <>
-            {/* Open Graph / Facebook */}
-            <meta property="og:type" content={type} />
-            <meta property="og:url" content={canonicalURL} />
-            <meta property="og:title" content={title} />
-            <meta property="og:description" content={description} />
-            <meta property="og:image" content={socialImage} />
-            {type === "article" && publicationDate && (
-                <meta
-                    property="article:published_time"
-                    content={publicationDate}
-                />
-            )}
-            {type === "article" && modificationDate && (
-                <meta
-                    property="article:modified_time"
-                    content={modificationDate}
-                />
-            )}
+  isIndexable && (
+    <>
+      <meta property="og:type" content={type} />
+      <meta property="og:url" content={canonicalURL} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:image" content={socialImage} />
+      {type === "article" && publicationDate && (
+        <meta property="article:published_time" content={publicationDate} />
+      )}
+      {type === "article" && modificationDate && (
+        <meta property="article:modified_time" content={modificationDate} />
+      )}
 
-            {/* Twitter */}
-            <meta property="twitter:card" content="summary_large_image" />
-            <meta property="twitter:url" content={canonicalURL} />
-            <meta property="twitter:title" content={title} />
-            <meta property="twitter:description" content={description} />
-            <meta property="twitter:image" content={socialImage} />
-        </>
-    )
+      <meta property="twitter:card" content="summary_large_image" />
+      <meta property="twitter:url" content={canonicalURL} />
+      <meta property="twitter:title" content={title} />
+      <meta property="twitter:description" content={description} />
+      <meta property="twitter:image" content={socialImage} />
+    </>
+  )
 }

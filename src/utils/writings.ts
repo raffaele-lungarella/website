@@ -1,5 +1,7 @@
-import type { CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
-export function isWritingVisible(post: CollectionEntry<"writings">): boolean {
-  return import.meta.env.DEV || !post.data.draft;
+export async function getWritings() {
+  return (await getCollection("writings"))
+    .filter((post) => import.meta.env.DEV || !post.data.draft)
+    .sort((a, b) => b.data.pubDate.localeCompare(a.data.pubDate));
 }

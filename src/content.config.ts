@@ -11,26 +11,24 @@ const calendarDate = z.preprocess(
 );
 
 const writings = defineCollection({
-  loader: glob({ base: "./src/content/writings", pattern: "**/*.{md,mdx}" }),
-  schema: () =>
-    z
-      .object({
-        title: z.string(),
-        breadcrumbLabel: z.string().trim().min(1),
-        description: z.string().min(1),
-        pubDate: calendarDate,
-        updatedDate: calendarDate.optional(),
-        draft: z.boolean().default(false),
-      })
-      .superRefine(({ pubDate, updatedDate }, context) => {
-        if (updatedDate && updatedDate < pubDate) {
-          context.addIssue({
-            code: "custom",
-            path: ["updatedDate"],
-            message: "updatedDate must not be earlier than pubDate",
-          });
-        }
-      }),
+  loader: glob({ base: "./src/content/writings", pattern: "**/*.md" }),
+  schema: z
+    .object({
+      title: z.string(),
+      description: z.string().min(1),
+      pubDate: calendarDate,
+      updatedDate: calendarDate.optional(),
+      draft: z.boolean().default(false),
+    })
+    .superRefine(({ pubDate, updatedDate }, context) => {
+      if (updatedDate && updatedDate < pubDate) {
+        context.addIssue({
+          code: "custom",
+          path: ["updatedDate"],
+          message: "updatedDate must not be earlier than pubDate",
+        });
+      }
+    }),
 });
 
 export const collections = { writings };

@@ -10,7 +10,6 @@
     "test": "node --test src/**/*.test.ts"
   },
   "dependencies": {
-    "@astrojs/mdx": "5.0.6",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.3",
     "@tailwindcss/vite": "4.1.14",

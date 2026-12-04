@@ -1,6 +1,5 @@
 // @ts-check
 
-import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 
@@ -21,7 +20,7 @@ export default defineConfig({
     {
       provider: fontProviders.fontsource(),
       name: "Newsreader",
-      cssVariable: "--font-headline",
+      cssVariable: "--font-serif",
       weights: [400],
       styles: ["normal"],
       subsets: ["latin"],
@@ -38,7 +37,7 @@ export default defineConfig({
       fallbacks: ["monospace"],
     },
   ],
-  integrations: [mdx(), sitemap()],
+  integrations: [sitemap()],
   markdown: {
     syntaxHighlight: "shiki",
     shikiConfig: {

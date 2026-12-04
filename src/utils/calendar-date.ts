@@ -1,6 +1,6 @@
 export type CalendarDate = `${number}-${number}-${number}`;
 
-export const CALENDAR_DATE_PATTERN =
+const CALENDAR_DATE_PATTERN =
   /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 export function isCalendarDate(value: string): value is CalendarDate {

@@ -1,13 +1,10 @@
-import { getCollection } from "astro:content";
 import rss from "@astrojs/rss";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts.ts";
 import { calendarDateToDate } from "../utils/calendar-date.ts";
-import { isWritingVisible } from "../utils/writings.ts";
+import { getWritings } from "../utils/writings.ts";
 
 export async function GET(context) {
-  const posts = (await getCollection("writings"))
-    .filter(isWritingVisible)
-    .sort((a, b) => b.data.pubDate.localeCompare(a.data.pubDate));
+  const posts = await getWritings();
 
   return rss({
     title: SITE_TITLE,

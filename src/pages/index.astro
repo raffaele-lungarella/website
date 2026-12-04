@@ -1,34 +1,35 @@
 ---
-import Container from "../components/Container.astro";
-import EntropyPlayground from "../components/EntropyPlayground.astro";
-import Link from "../components/Link.astro";
 import WritingsSection from "../components/WritingsSection.astro";
 import { SITE_AUTHOR } from "../consts";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout metadata={{ title: SITE_AUTHOR }}>
-  <section id="home" aria-label="Introduction" tabindex="-1" data-page-section class="flex min-h-svh items-center">
-  <Container class="flex items-center">
-    <div class="mx-auto grid w-full items-center gap-12 py-12 md:-translate-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-      <div class="w-full max-w-[480px] text-left text-lg leading-relaxed font-normal sm:text-xl">
-        <p class="text-ink-muted">I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
+  <div class="mx-auto w-full max-w-[608px] px-6 pb-20 pt-40 sm:pt-60">
+    <section id="home" aria-label="About">
+      <div class="max-w-[420px] space-y-4 text-left text-xl leading-relaxed text-ink-muted">
+        <p>I'm <span class="text-ink">Raffaele</span>, a developer based in Firenze, Italy. I made this site to get better at writing and because I love yapping about software.</p>
 
-        <br />
-        <p class="text-ink-muted">
-          Currently working at <Link variant="inline" href="https://bricks.sh/next-gen">bricks.sh</Link>
+        <p class="text-base">
+          Currently working at <a class="inline-link" href="https://bricks.sh/next-gen">bricks.sh</a>
         </p>
       </div>
-      <EntropyPlayground />
-    </div>
-  </Container>
-  </section>
-  <WritingsSection />
+    </section>
+    <WritingsSection />
+  </div>
 </BaseLayout>
 
-<style is:global>
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+<style>
+  .intro-artwork {
+    width: 100%;
+    max-width: 28rem;
+    margin-left: auto;
+    margin-bottom: 2rem;
+    pointer-events: none;
+  }
+
+  .intro-artwork img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 </style>

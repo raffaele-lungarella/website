@@ -1,14 +1,11 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
-import { Font } from "astro:assets";
+import { type CollectionEntry, render } from "astro:content";
 import { SITE_AUTHOR } from "../../consts.ts";
-import Container from "../../components/Container.astro";
-
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { isWritingVisible } from "../../utils/writings.ts";
+import { getWritings } from "../../utils/writings.ts";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("writings")).filter(isWritingVisible);
+  const posts = await getWritings();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: post,
@@ -29,27 +26,17 @@ const { title, description, pubDate, updatedDate } = post.data;
     modificationDate: updatedDate,
   }}
 >
-  <Font slot="head" cssVariable="--font-headline" preload />
-  <Container class="mb-16 pt-32">
+  <div class="mx-auto mb-16 w-full max-w-4xl px-8 pt-32 lg:px-0">
     <article class="mx-auto max-w-160">
       <header class="mb-16 pt-12">
-
-        <h1 class="type-page-title">{title}</h1>
+        <a href="/" class="mb-12 inline-block text-metadata">Go back</a>
+        <h1 class="type-page-title font-normal text-pretty">{title}</h1>
       </header>
       <div class="prose">
         <Content />
       </div>
     </article>
-  </Container>
+  </div>
 </BaseLayout>
-
-<style>
-  article > header > h1 {
-    font-family: var(--font-headline);
-    font-weight: 400;
-    font-optical-sizing: auto;
-    text-wrap: pretty;
-  }
-</style>
 
 <script is:inline src="/copy-code.js"></script>
